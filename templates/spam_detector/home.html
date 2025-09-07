@@ -1,0 +1,847 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Spam Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #2d6e3e, #4a8f64);
+            border-radius: 50%;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(45, 110, 62, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .header-icon::before {
+            content: '🛡️';
+            font-size: 24px;
+        }
+
+        .header h1 {
+            color: #2d6e3e;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2d6e3e, #4a8f64);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-title {
+            color: #555;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .icon-green { background: #e8f5e8; }
+        .icon-red { background: #fef2f2; }
+        .icon-blue { background: #eff6ff; }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #2d6e3e, #4a8f64);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: countUp 0.8s ease-out 0.5s both;
+        }
+
+        .stat-card:nth-child(2) .stat-value {
+            background: linear-gradient(135deg, #dc2626, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card:nth-child(3) .stat-value {
+            background: linear-gradient(135deg, #059669, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-subtitle {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 16px;
+            padding: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #666;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(45, 110, 62, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .tab:hover::before {
+            left: 100%;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #2d6e3e, #4a8f64);
+            color: white;
+            box-shadow: 0 5px 15px rgba(45, 110, 62, 0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: #f8f9fa;
+            color: #2d6e3e;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: slideInUp 0.6s ease-out 0.2s both;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2d6e3e, #4a8f64);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .section-subtitle {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #4a8f64;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(45, 110, 62, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4a8f64, #2d6e3e);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analyze-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .analyze-btn:hover::before {
+            left: 100%;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(45, 110, 62, 0.4);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn.loading {
+            pointer-events: none;
+        }
+
+        .analyze-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            margin: auto;
+            border: 2px solid transparent;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Result display styles */
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .result-spam {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 2px solid #fca5a5;
+        }
+
+        .result-ham {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border: 2px solid #86efac;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 16px;
+        }
+
+        .result-spam .result-icon {
+            background: #dc2626;
+            color: white;
+        }
+
+        .result-ham .result-icon {
+            background: #059669;
+            color: white;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .result-spam .result-title {
+            color: #dc2626;
+        }
+
+        .result-ham .result-title {
+            color: #059669;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .result-spam .confidence-fill {
+            background: linear-gradient(90deg, #dc2626, #f87171);
+        }
+
+        .result-ham .confidence-fill {
+            background: linear-gradient(90deg, #059669, #10b981);
+        }
+
+        .spam-indicators {
+            margin-top: 20px;
+        }
+
+        .spam-indicators h4 {
+            margin-bottom: 10px;
+            color: #374151;
+        }
+
+        .spam-indicators ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .spam-indicators li {
+            padding: 8px 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .spam-indicators li:before {
+            content: '⚠️';
+            margin-right: 8px;
+        }
+
+        /* Messages */
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Status indicator */
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 1000;
+        }
+
+        .status-online {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-offline {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .stat-card {
+                padding: 25px;
+            }
+
+            .stat-value {
+                font-size: 2.2rem;
+            }
+
+            .content-section {
+                padding: 30px 20px;
+            }
+
+            .tabs {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Indicator -->
+    <div class="status-indicator {% if classifier_loaded %}status-online{% else %}status-offline{% endif %}">
+        {% if classifier_loaded %}
+            🟢 AI Model Ready
+        {% else %}
+            🔴 AI Model Loading...
+        {% endif %}
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-icon"></div>
+            <h1>Email Spam Detection</h1>
+            <p>Protect your inbox with AI-powered spam detection. Analyze emails instantly and get detailed insights.</p>
+        </div>
+
+        <!-- Display Django Messages -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Analyzed</span>
+                    <div class="stat-icon icon-green">📊</div>
+                </div>
+                <div class="stat-value">{{ stats.total_analyzed|default:"0" }}</div>
+                <div class="stat-subtitle">
+                    {% if stats.total_analyzed > 0 %}
+                        +12% from last month
+                    {% else %}
+                        Ready to analyze emails
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Spam Detected</span>
+                    <div class="stat-icon icon-red">⚠️</div>
+                </div>
+                <div class="stat-value">{{ stats.spam_detected|default:"0" }}</div>
+                <div class="stat-subtitle">
+                    {% if stats.total_analyzed > 0 %}
+                        {{ stats.spam_rate|floatformat:1 }}% spam rate
+                    {% else %}
+                        0% spam rate
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Accuracy</span>
+                    <div class="stat-icon icon-blue">⚡</div>
+                </div>
+                <div class="stat-value">{{ stats.accuracy_score|floatformat:1 }}%</div>
+                <div class="stat-subtitle">AI model confidence</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active">Analyze Email</div>
+            <div class="tab">Recent Analysis</div>
+        </div>
+
+        <div class="content-section">
+            <div class="section-header">
+                <div class="section-icon">📧</div>
+                <h2 class="section-title">Email Content Analysis</h2>
+            </div>
+            <p class="section-subtitle">Paste your email content below to analyze it for spam indicators</p>
+
+            <!-- Django Form -->
+            <form method="post" onsubmit="return handleFormSubmit(event)">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="email-content">Email Content</label>
+                    <textarea 
+                        id="email-content" 
+                        name="email_content"
+                        class="form-textarea" 
+                        placeholder="Paste the email content here..."
+                        required
+                    >{{ email_content|default:"" }}</textarea>
+                </div>
+
+                <button type="submit" class="analyze-btn" id="analyze-btn">
+                    <span class="btn-text">🔍 Analyze Email</span>
+                </button>
+            </form>
+
+            <!-- Display Analysis Results -->
+            {% if analysis_result %}
+            <div class="result-section {% if analysis_result.classification == 'spam' %}result-spam{% else %}result-ham{% endif %}">
+                <div class="result-header">
+                    <div class="result-icon">
+                        {% if analysis_result.classification == 'spam' %}⚠️{% else %}✅{% endif %}
+                    </div>
+                    <div>
+                        <div class="result-title">
+                            {% if analysis_result.classification == 'spam' %}
+                                SPAM DETECTED
+                            {% else %}
+                                NOT SPAM
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 0.9rem; color: #6b7280;">
+                            Confidence: {{ analysis_result.confidence }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ analysis_result.confidence }}%;"></div>
+                </div>
+
+                {% if analysis_result.spam_indicators %}
+                <div class="spam-indicators">
+                    <h4>
+                        {% if analysis_result.classification == 'spam' %}
+                            Spam Indicators Found:
+                        {% else %}
+                            Analysis Notes:
+                        {% endif %}
+                    </h4>
+                    <ul>
+                        {% for indicator in analysis_result.spam_indicators %}
+                        <li>{{ indicator }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Show Recent Analysis if available -->
+            {% if recent_analyses %}
+            <div style="margin-top: 40px;">
+                <h3 style="margin-bottom: 20px; color: #333;">Recent Analysis</h3>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    {% for analysis in recent_analyses %}
+                    <div style="padding: 15px; border-left: 4px solid {% if analysis.classification == 'spam' %}#dc2626{% else %}#059669{% endif %}; margin-bottom: 10px; background: #f9fafb; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; color: {% if analysis.classification == 'spam' %}#dc2626{% else %}#059669{% endif %};">
+                                {% if analysis.classification == 'spam' %}SPAM{% else %}NOT SPAM{% endif %}
+                            </span>
+                            <span style="font-size: 0.8rem; color: #6b7280;">
+                                {{ analysis.created_at|timesince }} ago
+                            </span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #6b7280; margin-top: 5px;">
+                            {{ analysis.confidence_score }}% confidence
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // You can add functionality here to show different content sections
+                // For now, we'll keep it simple and just update the active state
+            });
+        });
+
+        // Handle form submission with loading animation
+        function handleFormSubmit(event) {
+            const btn = document.getElementById('analyze-btn');
+            const btnText = btn.querySelector('.btn-text');
+            const originalText = btnText.textContent;
+            
+            // Show loading state
+            btn.classList.add('loading');
+            btnText.textContent = 'Analyzing...';
+            
+            // Let the form submit normally, the loading state will be shown
+            // until the page reloads with results
+            return true;
+        }
+
+        // Textarea auto-expand functionality
+        const textarea = document.getElementById('email-content');
+        if (textarea) {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.max(200, this.scrollHeight) + 'px';
+            });
+
+            // Set initial height if content exists
+            if (textarea.value) {
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.max(200, textarea.scrollHeight) + 'px';
+            }
+        }
+
+        // Add stagger animation to stat cards
+        document.querySelectorAll('.stat-card').forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+
+        // AJAX form submission (optional - uncomment if you want to use AJAX instead of form submission)
+        
+        function analyzeEmailAjax() {
+            const emailContent = document.getElementById('email-content').value.trim();
+            const btn = document.getElementById('analyze-btn');
+            const btnText = btn.querySelector('.btn-text');
+            
+            if (!emailContent) {
+                alert('Please enter email content to analyze');
+                return;
+            }
+            
+            // Show loading state
+            btn.classList.add('loading');
+            btnText.textContent = 'Analyzing...';
+            
+            // Get CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch('{% url "spam_detector:api_analyze_email" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    email_content: emailContent
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                btn.classList.remove('loading');
+                btnText.textContent = '🔍 Analyze Email';
+                
+                if (data.success) {
+                    displayResult(data);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                btn.classList.remove('loading');
+                btnText.textContent = '🔍 Analyze Email';
+                console.error('Error:', error);
+                alert('An error occurred during analysis');
+            });
+        }
+        
+        function displayResult(data) {
+           consol.log("Here")
+        }
+        
+    </script>
+</body>
+</html>
